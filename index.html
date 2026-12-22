@@ -673,16 +673,16 @@ html[data-theme="mist"] .head h1,html[data-theme="mist"] .hhero h2{color:#14161a
 <div class="hseg lrole" id="lrole"><button type="button" class="on" data-r="user">👤 User</button><button type="button" data-r="admin">🛡️ Admin</button></div>
 <div id="lcont" class="hide"><div class="sub">Signed in as</div><b id="lcn" style="font-size:1.15em"></b><button class="pri" id="lcgo" type="button">Continue</button><button class="lo" id="lsw" type="button" style="align-self:center">Use another center</button></div>
 <div id="lusr"><label>Center ID<select id="lc"></select></label><label>Password<input type="password" id="lp" autocomplete="current-password" placeholder="Password"></label><div class="lerr" id="le"></div><div class="sub" id="lnote"></div><button class="pri" id="lgo">Login</button></div>
-<div id="ladm" class="hide"><label>Admin password<input type="password" id="lap" autocomplete="current-password" placeholder="Admin password"></label><div class="lerr" id="lae"></div><button class="pri" id="lagb" type="button">Unlock admin</button></div>
+<div id="ladm" class="hide"><label>Admin password<input type="text" id="lapid" placeholder="Admin ID (khali = admin)" autocapitalize="none" autocomplete="username"><input type="password" id="lap" autocomplete="current-password" placeholder="Admin password"></label><div class="lerr" id="lae"></div><button class="pri" id="lagb" type="button">Unlock admin</button></div>
 <div class="tsw" id="tsw1"></div></div></div></div>
 
 <div class="apg" id="apage"><div class="apc">
-<div class="aplock" id="aplock"><div class="alc"><div class="ava">RS</div><h2>Admin login</h2><div class="sub">Rahul Singh · Admin</div><input type="password" id="appw1" placeholder="Admin password" autocomplete="current-password"><button class="pri" id="apunl">Unlock</button><div class="sub aperr" id="aperr"></div><button class="lo" id="apx">Cancel</button></div></div>
+<div class="aplock" id="aplock"><div class="alc"><div class="ava">RS</div><h2>Admin login</h2><div class="sub">Rahul Singh · Admin</div><input type="text" id="apid" placeholder="Admin ID (khali = admin)" autocapitalize="none" autocomplete="username"><input type="password" id="appw1" placeholder="Admin password" autocomplete="current-password"><button class="pri" id="apunl">Unlock</button><div class="sub aperr" id="aperr"></div><button class="lo" id="apx">Cancel</button></div></div>
 <div id="apmain" class="hide">
 <div class="aph"><div class="ava">RS</div><div><div class="apn">Rahul Singh</div><div class="apr">Admin · Delhivery</div></div><button class="lo" id="aplk">🔒 Lock</button><button class="lo" id="apclose" style="margin-left:0">Close</button></div>
 <div class="aptabs"><button class="on" id="apt1">Dashboard</button><button id="apt4">📨 Ops RCA <i class="tb" id="apt4b"></i></button><button id="apt5">💬 Chat <i class="tb" id="apt5b"></i></button><button id="apt2">Excel import</button><button id="apt3">Security</button></div>
-<div id="apov"><div class="apst" id="apst"></div><div class="apact"><label class="apdl">Date <input type="date" id="apd"></label><button class="pri" id="appw">🔑 Bulk password list</button><button id="aprf">↻ Refresh</button></div><div class="aphl" id="aphl"></div><div class="apbox" id="centerManager"><div class="hch"><b>🏢 Center Management</b><span class="badge P" id="cmcount">0 centers</span></div><div class="sub">Add a center to make it available in the center login list. Removing a center revokes its login access; saved attendance and operations records are retained.</div><div class="aprow" style="margin-top:12px;gap:8px;flex-wrap:wrap"><input id="cmid" type="text" placeholder="New Center ID (e.g. Ludhiana_ModelTown_D)" maxlength="60" autocomplete="off" style="flex:1;min-width:210px"><button class="pri" id="cmadd" type="button">＋ Add center</button></div><div class="sub" id="cmmsg" style="margin-top:8px"></div><div id="cmlist" style="margin-top:12px"></div></div><div class="sec">All centers at a glance <span class="cnt" id="apn2">0</span></div><div class="aptw" id="aptb">Loading…</div><div class="sec">Master sheets</div><div class="aptw" id="apms"></div></div>
-<div id="apsc" class="hide"><div class="apbox"><div class="sec" style="margin:0">Change admin password</div><div class="sub">Only the admin can change this. The new password is saved to the cloud, so it works on every device that uses this app.</div><input type="password" id="apc0" placeholder="Current password" autocomplete="current-password"><input type="password" id="apc1" placeholder="New password (min 8, letters + numbers)" autocomplete="new-password"><input type="password" id="apc2" placeholder="Confirm new password" autocomplete="new-password"><div class="aprow"><button class="pri" id="apchg">Change password</button></div><div id="apcm" class="sub"></div></div></div>
+<div id="apov"><div class="apst" id="apst"></div><div class="apact"><label class="apdl">Date <input type="date" id="apd"></label><button type="button" id="aprep">📊 Excel report</button><button type="button" id="apbak">💾 Full backup</button><button class="pri" id="appw">🔑 Bulk password list</button><button id="aprf">↻ Refresh</button></div><div class="aphl" id="aphl"></div><div class="apbox" id="centerManager"><div class="hch"><b>🏢 Center Management</b><span class="badge P" id="cmcount">0 centers</span></div><div class="sub">Add a center to make it available in the center login list. Removing a center revokes its login access; saved attendance and operations records are retained.</div><div class="aprow" style="margin-top:12px;gap:8px;flex-wrap:wrap"><input id="cmid" type="text" placeholder="New Center ID (e.g. Ludhiana_ModelTown_D)" maxlength="60" autocomplete="off" style="flex:1;min-width:210px"><button class="pri" id="cmadd" type="button">＋ Add center</button></div><div class="sub" id="cmmsg" style="margin-top:8px"></div><div id="cmlist" style="margin-top:12px"></div></div><div class="sec">All centers at a glance <span class="cnt" id="apn2">0</span></div><div class="aptw" id="aptb">Loading…</div><div class="sec">Master sheets</div><div class="aptw" id="apms"></div></div>
+<div id="apsc" class="hide"><div class="apbox hide" id="admbox"><div class="sec" style="margin:0">Admins</div><div class="sub">Pehle Firebase Authentication mein user banao, phir uski ID yahan add karo.</div><div class="arow"><input type="text" id="admid" placeholder="e.g. admin_rahul" autocapitalize="none" autocomplete="off"><button class="pri" type="button" id="admadd">Add admin</button></div><div id="admlist"></div></div><div class="apbox"><div class="sec" style="margin:0">Change admin password</div><div class="sub">Only the admin can change this. The new password is saved to the cloud, so it works on every device that uses this app.</div><input type="password" id="apc0" placeholder="Current password" autocomplete="current-password"><input type="password" id="apc1" placeholder="New password (min 8, letters + numbers)" autocomplete="new-password"><input type="password" id="apc2" placeholder="Confirm new password" autocomplete="new-password"><div class="aprow"><button class="pri" id="apchg">Change password</button></div><div id="apcm" class="sub"></div></div></div>
 <div id="aprc" class="hide"><div class="apbox"><div class="hch"><b>📨 RCA requests from centers</b><div class="hseg" id="arseg"><button type="button" data-s="pending" class="on">Pending</button><button type="button" data-s="progress">In progress</button><button type="button" data-s="done">Done</button><button type="button" data-s="all">All</button></div></div><div id="arlist"></div></div></div>
 <div id="apch" class="hide"><div class="apbox"><div class="hch"><b>💬 Centers chat</b><select id="achn" aria-label="Chat channel"></select><button type="button" class="hbtn sm" id="acold">Clear &gt; 7 days</button></div><div class="hmsgs" id="amsgs" style="height:340px"></div><div class="hin"><input type="text" id="ain" placeholder="Message as Manager…" autocomplete="off" maxlength="500"><button type="button" class="pri" id="asend">Send</button></div></div></div>
 <div id="apim" class="hide"><div class="apbox"><div class="sec" style="margin:0">Paste your full Excel sheet</div><div class="sub">Copy the whole sheet (with the header row) from Excel or Google Sheets and paste it below. Rows are split by the Centre column and sent to each center's Daily Operations Desk. A full copy is kept in the master sheet.</div>
@@ -946,6 +946,9 @@ const firebaseConfig = {
   };
 const ADMIN_EMAIL="admin@lastmile.app";
 const emailOf=id=>id.toLowerCase()+"@lastmile.app";
+let ADMINS=[];
+const isAdm=e=>e===ADMIN_EMAIL||ADMINS.some(a=>emailOf(a)===e);
+async function loadAdmins(){try{const s=await FS.doc("admins/main").get();ADMINS=(s.exists&&s.data().list)||[]}catch(e){ADMINS=[]}}
 let FA=null,FS=null;
 try{firebase.initializeApp(firebaseConfig);FA=firebase.auth();FS=firebase.firestore();FS.settings({ignoreUndefinedProperties:true,merge:true})}catch(e){console.error("Firebase init failed",e)}
 </script>
@@ -1352,7 +1355,7 @@ function checkReady(){if(metaGot&&daysGot&&!ready){ready=true;setSync("ok");sche
 let started=false;
 const allAcc=()=>CENTER_LIST.map(id=>({id}));
 function startCloud(u){
-  IS_ADMIN=u.email===ADMIN_EMAIL;UKNOWN=true;ACC=allAcc();
+  IS_ADMIN=isAdm(u.email);UKNOWN=true;ACC=allAcc();
   if(started){onAdminKnown();return}
   started=true;dbr=FS;onAdminKnown();
   const fail=()=>setSync("err");
@@ -1379,8 +1382,8 @@ function startCloud(u){
 function leave(){try{localStorage.removeItem("rider_center")}catch(e){}location.reload()}
 setSync(CENTER?"wait":"off");
 if(!FA){setTimeout(()=>{setSync("off");accountsFail()},0)}else{
-  const stop=FA.onAuthStateChanged(u=>{stop();
-    if(u&&(u.email===ADMIN_EMAIL||!CENTER||u.email===emailOf(CENTER))){startCloud(u);return}
+  const stop=FA.onAuthStateChanged(async u=>{stop();if(u)await loadAdmins();
+    if(u&&(isAdm(u.email)||!CENTER||u.email===emailOf(CENTER))){startCloud(u);return}
     if(CENTER){FA.signOut().then(leave);return}
     UKNOWN=true;ACC=allAcc();setSync("off");onAdminKnown();
     FS.doc("centers/main").get().then(sn=>{const v=sn.exists?sn.data():null;if(v&&Array.isArray(v.list)&&v.list.length){CENTER_LIST.splice(0,CENTER_LIST.length,...v.list.filter(id=>idOk(id)));ACC=allAcc();fillLogin()}}).catch(()=>{})})}
@@ -1557,7 +1560,7 @@ function renderCenterManager(){if(!$('cmlist'))return;var ids=allCenters();$('cm
 async function saveCenterList(ids){if(!dbr){$('cmmsg').textContent="Cloud database is not connected. Center list was not changed.";return false}try{await dbr.doc("centers/main").set({list:ids,upd:Date.now()});return true}catch(e){$('cmmsg').textContent="Could not save center list. Check admin permissions and connection.";return false}}
 $('cmadd').onclick=async function(){var id=$('cmid').value.trim();$('cmmsg').textContent="";if(!idOk(id)){ $('cmmsg').textContent="Use 3–60 characters: letters, numbers, _ or - only.";return}if(allCenters().some(function(x){return x.toLowerCase()===id.toLowerCase()})){$('cmmsg').textContent="This center already exists.";return}var next=CENTER_LIST.concat([id]);$('cmadd').disabled=true;var ok=await saveCenterList(next);$('cmadd').disabled=false;if(ok){CENTER_LIST.push(id);$('cmid').value="";$('cmmsg').textContent="Center added. Set its login password from the center list below or password controls.";fillLogin();renderAdmin();renderCenterManager();if(unlocked)load()}};
 $('cmid').addEventListener('keydown',function(e){if(e.key==="Enter")$('cmadd').click()});
-$('cmlist').addEventListener('click',function(e){var b=e.target.closest('[data-center-remove]');if(!b)return;var id=b.dataset.centerRemove;if(id===DEF_CENTER){$('cmmsg').textContent="The default Jalandhar IssaNagar center cannot be removed.";return}ask("Remove "+id+" from the center list and revoke its login access? Saved center data will remain in the database.","Remove center",async function(){var next=CENTER_LIST.filter(function(x){return x!==id});if(!await saveCenterList(next))return;CENTER_LIST.splice(0,CENTER_LIST.length,...next);if(ACC&&ACC.some(function(a){return a.id===id}))await saveAcc(ACC.filter(function(a){return a.id!==id}));$('cmmsg').textContent=id+" removed. Historical data has been retained.";fillLogin();renderAdmin();renderCenterManager();if(unlocked)load()})});
+$('cmlist').addEventListener('click',function(e){var b=e.target.closest('[data-center-remove]');if(!b)return;var id=b.dataset.centerRemove;if(id===DEF_CENTER){$('cmmsg').textContent="The default Jalandhar IssaNagar center cannot be removed.";return}ask("Remove "+id+" from the center list and revoke its login access? Saved center data will remain in the database.","Remove center",async function(){var next=CENTER_LIST.filter(function(x){return x!==id});if(!await saveCenterList(next))return;CENTER_LIST.splice(0,CENTER_LIST.length,...next);ACC=allAcc();$('cmmsg').textContent=id+" removed. Also delete its user in Firebase Authentication.";fillLogin();renderAdmin();renderCenterManager();if(unlocked)load()})});
 function fillLogin(){
   const sel=$("lc"),cur=sel.value;sel.innerHTML="";
   allCenters().forEach(id=>{const o=document.createElement("option");o.value=id;const on=(ACC||[]).some(a=>a.id===id);o.textContent=id+" (Punjab)"+(ACC!==null&&!on?" – not set up":"");sel.appendChild(o)});
@@ -1833,9 +1836,10 @@ async function check(pw){var r=await authRec();return(await derive(pw,r.s,r.i))=
 function LK(){try{return JSON.parse(localStorage.getItem("adm_lock")||"{}")}catch(e){return{}}}
 function showLock(){unlocked=false;$("aplock").classList.remove("hide");$("apmain").classList.add("hide");$("appw1").value="";$("aperr").textContent=""}
 async function unlock(){var pw=$("appw1").value;if(!pw)return;
- try{var c=await FA.signInWithEmailAndPassword(ADMIN_EMAIL,pw);startCloud(c.user);unlocked=true;$("aplock").classList.add("hide");$("apmain").classList.remove("hide");$("appw1").value="";fillSheets();load()}
+ try{var c=await FA.signInWithEmailAndPassword(emailOf($("apid").value.trim()||"admin"),pw);await loadAdmins();
+  if(!isAdm(c.user.email)){await FA.signOut();try{localStorage.removeItem("rider_center")}catch(e){}alert("This ID is not an admin.");location.reload();return}startCloud(c.user);unlocked=true;$("aplock").classList.add("hide");$("apmain").classList.remove("hide");$("appw1").value="";fillSheets();load()}
  catch(e){$("aperr").textContent=e&&e.code==="auth/too-many-requests"?"Too many attempts. Try later.":"Wrong password.";$("appw1").value=""}}
-$("apunl").onclick=unlock;window.adminLogin=function(pw){$("appw1").value=pw;return unlock().then(function(){return unlocked?{ok:true}:{ok:false,msg:$("aperr").textContent||"Wrong password."}})};$("appw1").addEventListener("keydown",function(e){if(e.key==="Enter")unlock()});
+$("apunl").onclick=unlock;window.adminLogin=function(pw){$("apid").value=$("lapid").value;$("appw1").value=pw;return unlock().then(function(){return unlocked?{ok:true}:{ok:false,msg:$("aperr").textContent||"Wrong password."}})};$("appw1").addEventListener("keydown",function(e){if(e.key==="Enter")unlock()});
 $("apx").onclick=$("apclose").onclick=function(){$("apage").classList.remove("show");showLock()};
 $("aplk").onclick=showLock;
 window.openAdminPage=function(){$("apage").classList.add("show");$("apd").value=$("date").value;if(unlocked){$("aplock").classList.add("hide");$("apmain").classList.remove("hide");load()}else{showLock();setTimeout(function(){$("appw1").focus()},60)}};
@@ -1848,9 +1852,31 @@ $("apchg").onclick=async function(){var m=$("apcm"),c0=$("apc0").value,c1=$("apc
  if(c1.length<8||!/[A-Za-z]/.test(c1)||!/\d/.test(c1))return bad("Use at least 8 characters with letters and numbers.");
  if(c1===c0)return bad("The new password must be different.");
  m.className="sub";m.textContent="Saving…";
- try{var u=FA.currentUser;await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(ADMIN_EMAIL,c0));await u.updatePassword(c1);
+ try{var u=FA.currentUser;await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,c0));await u.updatePassword(c1);
   ["apc0","apc1","apc2"].forEach(function(k){$(k).value=""});m.className="sub apok";m.textContent="Password changed."}
  catch(e){bad("Could not change. Check the current password.")}};
+function showAdmins(){var main=FA&&FA.currentUser&&FA.currentUser.email===ADMIN_EMAIL;$("admbox").classList.toggle("hide",!main);
+ $("admlist").innerHTML=ADMINS.map(function(a){return"<div class='aitem'><div class='nm'><b>"+esc(a)+"</b></div><button class='x' type='button' data-adm='"+esc(a)+"'>Remove</button></div>"}).join("")}
+async function saveAdmins(l){try{await FS.doc("admins/main").set({list:l});ADMINS=l;showAdmins();return true}catch(e){toast("Could not save admins.");return false}}
+$("apt3").addEventListener("click",async function(){await loadAdmins();showAdmins()});
+$("admadd").onclick=async function(){var id=$("admid").value.trim().toLowerCase().split("@")[0];if(!/^[a-z0-9_\-]{3,60}$/.test(id)||id==="admin"){toast("Enter a valid ID");return}
+ await loadAdmins();if(await saveAdmins(ADMINS.filter(function(a){return a!==id}).concat(id))){$("admid").value="";toast("Admin added: "+id)}};
+$("admlist").onclick=async function(e){var b=e.target.closest("[data-adm]");if(!b)return;await loadAdmins();saveAdmins(ADMINS.filter(function(a){return a!==b.dataset.adm}))};
+function save2(name,text,type){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:type}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
+function po(v){if(typeof v==="string"){try{return JSON.parse(v)}catch(e){return{}}}return v||{}}
+function dayCol(c){return c===DEF_CENTER?"days":"days_"+c}
+$("aprep").onclick=async function(){var d=$("apd").value;if(!d){toast("Choose a date first");return}
+ try{var rows=[["Center","Rider","Status","Assigned","Delivered","Closure %"]];
+  for(const c of allCenters()){var sn=await FS.doc(dayCol(c)+"/"+d).get(),v=sn.exists?sn.data():{},P=po(v.perf),R=po(v.rec);
+   new Set(Object.keys(P).concat(Object.keys(R))).forEach(function(n){var e=P[n]||{},r=R[n]||{};rows.push([c,n,r.s||"",e.a||0,e.d||0,e.a?Math.round(e.d/e.a*1000)/10:""])})}
+  var q=function(x){x=String(x);if(/^[=+\-@]/.test(x))x="'"+x;return'"'+x.replace(/"/g,'""')+'"'};
+  save2("report_"+d+".csv","\ufeff"+rows.map(function(r){return r.map(q).join(",")}).join("\r\n"),"text/csv")}
+ catch(e){toast("Report failed. Check internet or rules.")}};
+$("apbak").onclick=async function(){try{toast("Preparing backup…");var cols=["meta","centers","ops_master","chat","rca"],out={};
+  allCenters().forEach(function(c){cols.push(dayCol(c),"ops_"+c,"shelf_"+c,"mail_"+c)});
+  for(const col of cols){var q=await FS.collection(col).get();q.docs.forEach(function(x){out[col+"/"+x.id]=x.data()})}
+  save2("lastmile_backup_"+new Date().toISOString().slice(0,10)+".json",JSON.stringify(out),"application/json")}
+ catch(e){toast("Backup failed. Check internet or rules.")}};
 $("appw").onclick=function(){$("admin").classList.add("show");renderAdmin()};
 $("aprf").onclick=function(){$("aptb").textContent="Loading…";load()};
 function DB(){return typeof dbr!=="undefined"?dbr:null}
