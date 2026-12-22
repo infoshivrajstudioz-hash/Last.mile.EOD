@@ -931,6 +931,24 @@ html[data-theme="mist"] .head h1,html[data-theme="mist"] .hhero h2{color:#14161a
 </div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {
+    apiKey: "AIzaSyA_JH_BZMJ-mbkkYZw-2fPIBOb6jDBvAtk",
+    authDomain: "last-mile-aa8db.firebaseapp.com",
+    projectId: "last-mile-aa8db",
+    storageBucket: "last-mile-aa8db.firebasestorage.app",
+    messagingSenderId: "346829350132",
+    appId: "1:346829350132:web:81ebebd6d215da2777aaa1",
+    measurementId: "G-DHTWZ3Z8NQ"
+  };
+const ADMIN_EMAIL="admin@lastmile.app";
+const emailOf=id=>id.toLowerCase()+"@lastmile.app";
+let FA=null,FS=null;
+try{firebase.initializeApp(firebaseConfig);FA=firebase.auth();FS=firebase.firestore();FS.settings({ignoreUndefinedProperties:true,merge:true})}catch(e){console.error("Firebase init failed",e)}
+</script>
 <script>
 const DEF_CENTER="Jalandhar_IssaNagar_D";
 const CENTER_LIST=["Adampur_Bhogpur_D","Patti_Bhikhiwind1_D","Kapurthala_KartarNagar_D","SultanpurLodhi_Machhi_D","Jalandhar_Shastrinagar_DPP","TarnTaranSahib_ChabalKalan_DPP","Goindwal_Jhandher_D","Patti_TarnTaran_D","TarnTaranSahib_BasantAvenue_D","Jalandhar_IssaNagar_D","Jalandhar_UrbanEstate_D","Kapurthala_DanaMandiRd_D","Jalandhar_HardevNagar_D","Jalandhar_Dadacolony_D"];
@@ -1331,15 +1349,14 @@ function setDay(d,data){
     if(nw.pen.length)db.pen[d]=clone(nw.pen);else delete db.pen[d]}
   lastSynced[d]=canon(dayObj(d));return diff}
 function checkReady(){if(metaGot&&daysGot&&!ready){ready=true;setSync("ok");schedulePush()}}
-(async()=>{
-  setSync(CENTER?"wait":"off");
-  let x=null;try{if(window.claude&&claude.use)x=await claude.use("db")}catch(e){}
-  try{if(window.claude&&claude.use){US=await claude.use("user");if(US){IS_ADMIN=!!((await US.canEdit())||(await US.isOwner()))}}}catch(e){}
-  UKNOWN=true;onAdminKnown();
-  if(!x){setSync("off");accountsFail();return}
-  dbr=x;const fail=()=>setSync("err");
-  dbr.doc("accounts/main").onSnapshot(sn=>{const dd=sn.exists?sn.data():null;ACC=(dd&&Array.isArray(dd.list))?dd.list:[];onAccounts()},()=>accountsFail());
-  dbr.doc("centers/main").onSnapshot(sn=>{if(sn.exists){const v=sn.data()||{};if(Array.isArray(v.list)&&v.list.length){CENTER_LIST.splice(0,CENTER_LIST.length,...v.list.filter(id=>idOk(id)));fillLogin();renderCenterManager();if(unlocked)load()}}},()=>{if($("cmmsg"))$("cmmsg").textContent="Could not sync the center list."});
+let started=false;
+const allAcc=()=>CENTER_LIST.map(id=>({id}));
+function startCloud(u){
+  IS_ADMIN=u.email===ADMIN_EMAIL;UKNOWN=true;ACC=allAcc();
+  if(started){onAdminKnown();return}
+  started=true;dbr=FS;onAdminKnown();
+  const fail=()=>setSync("err");
+  dbr.doc("centers/main").onSnapshot(sn=>{if(sn.exists){const v=sn.data()||{};if(Array.isArray(v.list)&&v.list.length){CENTER_LIST.splice(0,CENTER_LIST.length,...v.list.filter(id=>idOk(id)));ACC=allAcc();fillLogin();renderCenterManager();if(unlocked)load()}}},()=>{if($("cmmsg"))$("cmmsg").textContent="Could not sync the center list."});
   if(!CENTER)return;
   dbr.doc(P_META).onSnapshot(s=>{
     if(s.exists&&!s.metadata.hasPendingWrites){
@@ -1358,7 +1375,15 @@ function checkReady(){if(metaGot&&daysGot&&!ready){ready=true;setSync("ok");sche
       if(setDay(d,c.doc.data()||{}))ch=true});
     if(ch){localSave();changed()}
     if(!s.metadata.fromCache){daysGot=true;checkReady()}},fail);
-})();
+}
+function leave(){try{localStorage.removeItem("rider_center")}catch(e){}location.reload()}
+setSync(CENTER?"wait":"off");
+if(!FA){setTimeout(()=>{setSync("off");accountsFail()},0)}else{
+  const stop=FA.onAuthStateChanged(u=>{stop();
+    if(u&&(u.email===ADMIN_EMAIL||!CENTER||u.email===emailOf(CENTER))){startCloud(u);return}
+    if(CENTER){FA.signOut().then(leave);return}
+    UKNOWN=true;ACC=allAcc();setSync("off");onAdminKnown();
+    FS.doc("centers/main").get().then(sn=>{const v=sn.exists?sn.data():null;if(v&&Array.isArray(v.list)&&v.list.length){CENTER_LIST.splice(0,CENTER_LIST.length,...v.list.filter(id=>idOk(id)));ACC=allAcc();fillLogin()}}).catch(()=>{})})}
 
 /* ---------- 3D podium (Three.js) ---------- */
 const S3={ready:false,run:false,bad:false,t:0,az:0,el:.5,rad:15,auto:true,hover:-1,towers:[],last:0,acc:0,n:0,cur:"grab"};
@@ -1557,10 +1582,7 @@ function onAdminKnown(){
   if(IS_ADMIN&&!CENTER)openAdmin();
   onAccounts()}
 function accountsFail(){ACC_ERR=true;fillLogin()}
-async function saveAcc(list){
-  if(!dbr){amsg("Cloud database is not available.");return false}
-  try{await dbr.doc("accounts/main").set({list:clone(list)});return true}
-  catch(e){amsg("Could not save. Only the admin can change dashboards.");return false}}
+async function saveAcc(list){const t="Manage passwords in Firebase console → Authentication → Users.";amsg(t);toast(t);return false}
 const idOk=id=>/^[A-Za-z0-9_\-]{3,60}$/.test(id);
 $("aadd").onclick=async()=>{
   if(ACC===null){amsg("Dashboards are still loading, try again in a moment.");return}
@@ -1596,15 +1618,13 @@ $("adm").onclick=openAdmin;$("aclose").onclick=closeAdmin;
   if(!CENTER){$("login").classList.add("show");document.body.classList.add("locked")}
   fillLogin();
   const shake=()=>{const c2=$("lcard");c2.classList.remove("shake");void c2.offsetWidth;c2.classList.add("shake")};
-  const go=()=>{const id=$("lc").value,pw=$("lp").value,a=(ACC||[]).find(x=>x.id===id);
-    if(!a){$("le").textContent="This dashboard is not set up yet. Ask the admin to set its password.";shake();return}
-    if(acHash(a.s,id,pw)===a.h){let ok=false;try{localStorage.setItem("rider_center",id);ok=localStorage.getItem("rider_center")===id}catch(e){}
-      if(!ok){$("le").textContent="Browser storage is blocked, login cannot be saved.";return}
-      $("le").textContent="";location.reload()}
-    else{$("le").textContent="Wrong center ID or password.";shake()}};
-  
+  const go=async()=>{const id=$("lc").value,pw=$("lp").value;
+    if(!FA){$("le").textContent="Firebase could not load. Check your internet.";return}
+    $("lgo").disabled=true;
+    try{await FA.signInWithEmailAndPassword(emailOf(id),pw);localStorage.setItem("rider_center",id);location.reload()}
+    catch(e){$("lgo").disabled=false;$("le").textContent=e.code==="auth/network-request-failed"?"No internet connection.":"Wrong center ID or password.";shake()}};
 $("lgo").onclick=go;$("lp").onkeydown=e=>{if(e.key==="Enter")go()};
-  $("lo").onclick=()=>{try{localStorage.removeItem("rider_center")}catch(e){}location.reload()}})();
+  $("lo").onclick=async()=>{try{await FA.signOut()}catch(e){}try{localStorage.removeItem("rider_center")}catch(e){}location.reload()}})();
 
 /* ---------- Themes & dock ---------- */
 const THEMES=[["red","🔥 Energetic","#e11d2e"],["blue","🌊 Calm","#2563eb"],["forest","🌿 Fresh","#16a34a"],["midnight","🧠 Focus","#8b5cf6"],["sunset","☀️ Happy","#f97316"],["mist","🌫️ Mist (light)","#e5484d"]];
@@ -1799,7 +1819,7 @@ const wn=$('wlName');if(wn){const n=(CN==='default'?'Jalandhar_IssaNagar_D':CN).
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
-var ADM={s:"a0ed9fbcb0b010af3bf219464a998174",i:150000,h:"88d0ce68e11bd22a11d5c20032bea19b2147d17f6732f976a4a38cd165657eea"},unlocked=false,PV=null,DEFSN=[["emd","EMD"],["lpma","LPMA"],["escalation","Escalation"],["ageing","Ageing"],["rt","RT Pending"],["c2c","C2C"]];
+var ADM={s:"",i:1,h:""},unlocked=false,PV=null,DEFSN=[["emd","EMD"],["lpma","LPMA"],["escalation","Escalation"],["ageing","Ageing"],["rt","RT Pending"],["c2c","C2C"]];
 var nk=function(s){return String(s).toLowerCase().replace(/[^a-z0-9]/g,"")};
 function hex(u){return Array.from(new Uint8Array(u)).map(function(b){return("0"+b.toString(16)).slice(-2)}).join("")}
 function unhex(s){var a=new Uint8Array(s.length/2);for(var i=0;i<a.length;i++)a[i]=parseInt(s.substr(i*2,2),16);return a}
@@ -1812,13 +1832,9 @@ async function authRec(){var d=DB(),r=null;
 async function check(pw){var r=await authRec();return(await derive(pw,r.s,r.i))===r.h}
 function LK(){try{return JSON.parse(localStorage.getItem("adm_lock")||"{}")}catch(e){return{}}}
 function showLock(){unlocked=false;$("aplock").classList.remove("hide");$("apmain").classList.add("hide");$("appw1").value="";$("aperr").textContent=""}
-async function unlock(){var L=LK(),now=Date.now();
- if(L.until&&now<L.until){$("aperr").textContent="Too many attempts. Try again in "+Math.ceil((L.until-now)/1000)+"s.";return}
- var pw=$("appw1").value;if(!pw)return;
- try{if(await check(pw)){localStorage.removeItem("adm_lock");unlocked=true;$("aplock").classList.add("hide");$("apmain").classList.remove("hide");$("appw1").value="";fillSheets();load();return}}
- catch(e){$("aperr").textContent="This browser cannot verify the password (secure context needed).";return}
- var n=(L.n||0)+1,o={n:n};if(n>=5)o={n:0,until:now+60000*Math.min(30,Math.pow(2,n-5))};try{localStorage.setItem("adm_lock",JSON.stringify(n>=5?{n:n,until:now+60000}:o))}catch(e){}
- $("aperr").textContent=n>=5?"Locked for 60 seconds.":"Wrong password ("+n+"/5).";$("appw1").value=""}
+async function unlock(){var pw=$("appw1").value;if(!pw)return;
+ try{var c=await FA.signInWithEmailAndPassword(ADMIN_EMAIL,pw);startCloud(c.user);unlocked=true;$("aplock").classList.add("hide");$("apmain").classList.remove("hide");$("appw1").value="";fillSheets();load()}
+ catch(e){$("aperr").textContent=e&&e.code==="auth/too-many-requests"?"Too many attempts. Try later.":"Wrong password.";$("appw1").value=""}}
 $("apunl").onclick=unlock;window.adminLogin=function(pw){$("appw1").value=pw;return unlock().then(function(){return unlocked?{ok:true}:{ok:false,msg:$("aperr").textContent||"Wrong password."}})};$("appw1").addEventListener("keydown",function(e){if(e.key==="Enter")unlock()});
 $("apx").onclick=$("apclose").onclick=function(){$("apage").classList.remove("show");showLock()};
 $("aplk").onclick=showLock;
@@ -1832,13 +1848,9 @@ $("apchg").onclick=async function(){var m=$("apcm"),c0=$("apc0").value,c1=$("apc
  if(c1.length<8||!/[A-Za-z]/.test(c1)||!/\d/.test(c1))return bad("Use at least 8 characters with letters and numbers.");
  if(c1===c0)return bad("The new password must be different.");
  m.className="sub";m.textContent="Saving…";
- try{if(!(await check(c0)))return bad("Current password is wrong.");
-  var s=hex(crypto.getRandomValues(new Uint8Array(16))),i=150000,r={s:s,i:i,h:await derive(c1,s,i)},cloud=false;
-  if(DB()){await DB().doc("adminauth/main").set({s:r.s,i:r.i,h:r.h,upd:Date.now()});cloud=true}
-  try{localStorage.setItem("adm_auth",JSON.stringify(r))}catch(e){}
-  ["apc0","apc1","apc2"].forEach(function(k){$(k).value=""});
-  m.className="sub apok";m.textContent=cloud?"Password changed and synced to the cloud.":"Password changed on this device only (cloud not connected). Other devices keep the old password until you change it while connected."}
- catch(e){bad("Could not save: "+(e&&e.message||e))}};
+ try{var u=FA.currentUser;await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(ADMIN_EMAIL,c0));await u.updatePassword(c1);
+  ["apc0","apc1","apc2"].forEach(function(k){$(k).value=""});m.className="sub apok";m.textContent="Password changed."}
+ catch(e){bad("Could not change. Check the current password.")}};
 $("appw").onclick=function(){$("admin").classList.add("show");renderAdmin()};
 $("aprf").onclick=function(){$("aptb").textContent="Loading…";load()};
 function DB(){return typeof dbr!=="undefined"?dbr:null}
@@ -2252,7 +2264,7 @@ function cmpRows(p){var ds=days(p),rows=[];if(!CMP.data)return null;Object.keys(
  return{rk:rk,me:me,mine:rows.find(function(r){return r.c===CENTER}),avg:rk.length?rk.reduce(function(s,r){return s+r.s},0)/rk.length:null,none:rows.length-rk.length}}
 function fm(x){return x===null||x===undefined?"–":(Math.round(x*10)/10)+"%"}
 function renderCmp(){var box=$("hcbody");
- if(!DBX()){box.innerHTML='<div class="sub">Comparison needs the cloud connection. Open the app inside Claude to compare with other centers.</div>';return}
+ if(!DBX()){box.innerHTML='<div class="sub">Comparison needs the cloud connection. Please log in again.</div>';return}
  if(!CMP.data){box.innerHTML='<div class="sub">Loading centers…</div>';return}
  var r=cmpRows(CMP.p),h="";
  if(!r.rk.length){box.innerHTML='<div class="sub">No performance data for '+pname(CMP.p)+' yet. Enter assigned and delivered packages in Performance.</div>';return}
@@ -2343,7 +2355,7 @@ function renderC(){if(!$("hcch"))return;var ch=myChans(),tot=0,s=$("hcch"),cur=s
  $("hcmsgs").innerHTML=L.length?L.map(function(m){var mine=m.f===ME;return'<div class="hm-b '+(mine?"hm-u":"hm-a")+'"><small>'+(mine?"You":E(m.n||nm(m.f)))+" · "+tm(m.t)+"</small>"+E(m.x)+"</div>"}).join(""):'<div class="sub">No messages here yet. Say hello 👋</div>';
  if(homeChatOpen()){var last=L.length?L[L.length-1].t:0;if(last>(SEEN[CHN]||0)){SEEN[CHN]=last;try{localStorage.setItem("chat_seen_"+ME,JSON.stringify(SEEN))}catch(e){}}$("hcmsgs").scrollTop=$("hcmsgs").scrollHeight}
  var tt=0;ch.forEach(function(x){tt+=unread(x[0],ME,SEEN)});setB($("hcbadge"),tt);setB($("dbHome"),tt);
- $("hcnote").textContent=DBX()?"":"Chat needs the cloud connection (open the app inside Claude)."}
+ $("hcnote").textContent=DBX()?"":"Chat needs the cloud connection (please log in)."}
 function sendC(){var i=$("hcin"),t=i.value.trim();if(!t)return;var d=DBX();if(!d||!ME){toast("Chat needs the cloud connection");return}
  var id=uid("m_"),m={f:ME,n:nm(ME),to:CHN,x:t.slice(0,500),t:Date.now()};CH[id]=Object.assign({id:id},m);i.value="";renderC();
  d.doc("chat/"+id).set(m).catch(function(){toast("Message could not be sent")})}
