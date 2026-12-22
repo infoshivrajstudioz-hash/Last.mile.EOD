@@ -933,7 +933,7 @@ html[data-theme="mist"] .head h1,html[data-theme="mist"] .hhero h2{color:#14161a
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const DEF_CENTER="Jalandhar_IssaNagar_D";
-const CENTER_LIST=["Adampur_Bhogpur_D","Patti_Bhikhiwind1_D","Kapurthala_KartarNagar_D","SultanpurLodhi_Machhi_D","Jalandhar_Shastrinagar_DPP","TarnTaranSahib_ChabalKalan_DPP","Goindwal_Jhandher_D","Patti_TarnTaran_D","TarnTaranSahib_BasantAvenue_D","Jalandhar_IssaNagar_D","Kapurthala_DanaMandiRd_D","Jalandhar_HardevNagar_D","Jalandhar_Dadacolony_D"];
+const CENTER_LIST=["Adampur_Bhogpur_D","Patti_Bhikhiwind1_D","Kapurthala_KartarNagar_D","SultanpurLodhi_Machhi_D","Jalandhar_Shastrinagar_DPP","TarnTaranSahib_ChabalKalan_DPP","Goindwal_Jhandher_D","Patti_TarnTaran_D","TarnTaranSahib_BasantAvenue_D","Jalandhar_IssaNagar_D","Jalandhar_UrbanEstate_D","Kapurthala_DanaMandiRd_D","Jalandhar_HardevNagar_D","Jalandhar_Dadacolony_D"];
 let CENTER=null;try{CENTER=localStorage.getItem("rider_center")||null}catch(e){}
 const CNAME=CENTER?CENTER.replace(/_DPP?$/,"").replace(/_/g," "):"Rider Attendance";
 const KEY=CENTER===DEF_CENTER?"issa_nagar_attendance_v1":"att_v1_"+(CENTER||"none");
