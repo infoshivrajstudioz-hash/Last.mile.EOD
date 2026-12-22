@@ -654,6 +654,7 @@ html[data-theme="mist"] input,html[data-theme="mist"] select,html[data-theme="mi
 html[data-theme="mist"] .dock{box-shadow:0 14px 36px rgba(20,22,26,.22)}
 html[data-theme="mist"] .head h1,html[data-theme="mist"] .hhero h2{color:#14161a}
 </style>
+<style>#modal{z-index:13000}.toast{z-index:13001}</style>
 </head>
 <body>
 <div class="bg"><i></i><i></i><i></i><i></i><u></u></div>
@@ -1383,7 +1384,7 @@ function leave(){try{localStorage.removeItem("rider_center")}catch(e){}location.
 setSync(CENTER?"wait":"off");
 if(!FA){setTimeout(()=>{setSync("off");accountsFail()},0)}else{
   const stop=FA.onAuthStateChanged(async u=>{stop();if(u)await loadAdmins();
-    if(u&&(isAdm(u.email)||!CENTER||u.email===emailOf(CENTER))){startCloud(u);return}
+    if(u&&(isAdm(u.email)||!CENTER||u.email===emailOf(CENTER))){startCloud(u);if(isAdm(u.email)&&window.adminResume)window.adminResume();return}
     if(CENTER){FA.signOut().then(leave);return}
     UKNOWN=true;ACC=allAcc();setSync("off");onAdminKnown();
     FS.doc("centers/main").get().then(sn=>{const v=sn.exists?sn.data():null;if(v&&Array.isArray(v.list)&&v.list.length){CENTER_LIST.splice(0,CENTER_LIST.length,...v.list.filter(id=>idOk(id)));ACC=allAcc();fillLogin()}}).catch(()=>{})})}
@@ -1837,11 +1838,18 @@ function LK(){try{return JSON.parse(localStorage.getItem("adm_lock")||"{}")}catc
 function showLock(){unlocked=false;$("aplock").classList.remove("hide");$("apmain").classList.add("hide");$("appw1").value="";$("aperr").textContent=""}
 async function unlock(){var pw=$("appw1").value;if(!pw)return;
  try{var c=await FA.signInWithEmailAndPassword(emailOf($("apid").value.trim()||"admin"),pw);await loadAdmins();
-  if(!isAdm(c.user.email)){await FA.signOut();try{localStorage.removeItem("rider_center")}catch(e){}alert("This ID is not an admin.");location.reload();return}startCloud(c.user);unlocked=true;$("aplock").classList.add("hide");$("apmain").classList.remove("hide");$("appw1").value="";fillSheets();load()}
+  if(!isAdm(c.user.email)){await FA.signOut();try{localStorage.removeItem("rider_center")}catch(e){}alert("This ID is not an admin.");location.reload();return}startCloud(c.user);unlocked=true;stamp();$("aplock").classList.add("hide");$("apmain").classList.remove("hide");$("appw1").value="";fillSheets();load()}
  catch(e){$("aperr").textContent=e&&e.code==="auth/too-many-requests"?"Too many attempts. Try later.":"Wrong password.";$("appw1").value=""}}
 $("apunl").onclick=unlock;window.adminLogin=function(pw){$("apid").value=$("lapid").value;$("appw1").value=pw;return unlock().then(function(){return unlocked?{ok:true}:{ok:false,msg:$("aperr").textContent||"Wrong password."}})};$("appw1").addEventListener("keydown",function(e){if(e.key==="Enter")unlock()});
 $("apx").onclick=$("apclose").onclick=function(){$("apage").classList.remove("show");showLock()};
 $("aplk").onclick=showLock;
+var KEEP=8*3600*1000;
+function stamp(){try{localStorage.setItem("adm_seen",Date.now())}catch(e){}}
+window.adminResume=function(){var t=0;try{t=+localStorage.getItem("adm_seen")||0}catch(e){}
+ if(Date.now()-t>KEEP)return;unlocked=true;stamp();
+ if(!CENTER){$("login").classList.remove("show");$("lgmodal").classList.remove("show");document.body.classList.remove("locked");window.openAdminPage();fillSheets()}};
+["click","keydown"].forEach(function(ev){document.addEventListener(ev,function(){if(unlocked)stamp()})});
+["aplk","apx","apclose"].forEach(function(k){$(k).addEventListener("click",function(e){e.stopPropagation();unlocked=false;try{localStorage.removeItem("adm_seen")}catch(x){}})});
 window.openAdminPage=function(){$("apage").classList.add("show");$("apd").value=$("date").value;if(unlocked){$("aplock").classList.add("hide");$("apmain").classList.remove("hide");load()}else{showLock();setTimeout(function(){$("appw1").focus()},60)}};
 function tab(n){[["apov",1],["apim",2],["apsc",3],["aprc",4],["apch",5]].forEach(function(x){$(x[0]).classList.toggle("hide",n!==x[1])});[1,2,3,4,5].forEach(function(k){$("apt"+k).classList.toggle("on",n===k)});if(n===4&&window.hubAdminRca)hubAdminRca();if(n===5&&window.hubAdminChat)hubAdminChat()}
 $("apt1").onclick=function(){tab(1)};$("apt2").onclick=function(){tab(2)};$("apt3").onclick=function(){tab(3)};$("apt4").onclick=function(){tab(4)};$("apt5").onclick=function(){tab(5)};
