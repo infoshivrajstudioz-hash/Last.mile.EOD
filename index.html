@@ -936,6 +936,9 @@ html[data-theme="mist"] .head h1,html[data-theme="mist"] .hhero h2{color:#14161a
 <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js"></script>
 <script>
+const BADW=/(^|[^a-z])(fuck(?:ing|er|ed)?|motherfucker|bitch|asshole|bastard|slut|whore|dick|pussy|porn|madarchod|behenchod|bhenchod|bhosdi?ke?|chutiy[ae]|chutiya|gandu|randi|harami|lund|lauda|lavde|bsdk)(?![a-z])/gi;
+window.hubClean=t=>String(t).replace(BADW,"$1***");
+window.hubBad=t=>hubClean(t)!==String(t);
 const firebaseConfig = {
     apiKey: "AIzaSyA_JH_BZMJ-mbkkYZw-2fPIBOb6jDBvAtk",
     authDomain: "last-mile-aa8db.firebaseapp.com",
@@ -1631,7 +1634,7 @@ $("lgo").onclick=go;$("lp").onkeydown=e=>{if(e.key==="Enter")go()};
   $("lo").onclick=async()=>{try{await FA.signOut()}catch(e){}try{localStorage.removeItem("rider_center")}catch(e){}location.reload()}})();
 
 /* ---------- Themes & dock ---------- */
-const THEMES=[["red","🔥 Energetic","#e11d2e"],["blue","🌊 Calm","#2563eb"],["forest","🌿 Fresh","#16a34a"],["midnight","🧠 Focus","#8b5cf6"],["sunset","☀️ Happy","#f97316"],["mist","🌫️ Mist (light)","#e5484d"]];
+const THEMES=[["red","🔥 Energetic","#e11d2e"],["blue","🌊 Calm","#2563eb"],["forest","🌿 Fresh","#16a34a"],["midnight","🧠 Focus","#8b5cf6"],["sunset","☀️ Happy","#f97316"],["mist","🌫️ Mist (light)","#e5484d"],["web","🕸️ Web Hero","#e5202e"]];
 function applyTheme(t){if(!THEMES.some(x=>x[0]===t))t="red";document.documentElement.setAttribute("data-theme",t);try{localStorage.setItem("rider_theme",t)}catch(e){}
   document.querySelectorAll(".tsw button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));if(S3.ready)s3Theme()}
 function fillSw(el){el.innerHTML=THEMES.map(x=>`<button data-t="${x[0]}" style="--c:${x[2]}"><i></i>${x[1]}</button>`).join("");el.onclick=e=>{const b=e.target.closest("button");if(b)applyTheme(b.dataset.t)}}
@@ -1751,16 +1754,24 @@ window.opsFind=function(q){const o=[];Object.values(S).forEach(s=>{if(!s||s.del|
 /* ---- storage + cloud sync (last-write-wins by timestamp, retry with backoff) ---- */
 function setNet(n){NET=n;const e=$('opsst');if(!e)return;const m={ok:['Synced to cloud','ok'],wait:['Saving...',''],off:['Saved on this device only (cloud not connected)',''],err:['Cloud error, retrying...','err']}[n];e.textContent=m[0];e.className='opsst '+m[1]}
 async function push(id){const s=S[id],d=DB();if(!s)return;if(!d){setNet('off');return}const u=s.upd;
- try{await d.doc(COL+'/'+id).set({name:s.name,ord:s.ord,del:!!s.del,upd:s.upd,cols:JSON.stringify(s.cols),rows:JSON.stringify(s.rows),center:CN});
+ try{await d.doc(COL+'/'+id).set({name:s.name,ord:s.ord,del:!!s.del,upd:s.upd,cols:JSON.stringify(s.cols),rows:JSON.stringify(s.rows),center:CN,impAt:s.impAt||0});
   if(s.upd===u)delete dirty[id];tr[id]=0;setNet(Object.keys(dirty).length?'wait':'ok')}
  catch(e){tr[id]=(tr[id]||0)+1;setNet('err');clearTimeout(tm[id]);tm[id]=setTimeout(()=>push(id),Math.min(30000,1500*Math.pow(2,tr[id])))}}
 function save(id){const s=S[id];s.upd=Date.now();dirty[id]=1;lsave();setNet(DB()?'wait':'off');clearTimeout(tm[id]);tm[id]=setTimeout(()=>push(id),700)}
+function dcTimer(){var v=$('v0');if(!v)return;var b=$('dcT');if(!b){b=document.createElement('div');b.id='dcT';v.prepend(b)}
+ var L=[];Object.values(S).forEach(function(x){if(x.del||!x.impAt)return;var i=x.cols.findIndex(function(c){return/^remarks?$/i.test(String(c.n).trim())});if(i<0)i=x.cols.findIndex(function(c){return/^status$/i.test(String(c.n).trim())});
+  var n=x.rows.filter(function(r){return i<0||!String(r[i]||'').trim()}).length;if(n)L.push({name:x.name,n:n,left:x.impAt+144e5-Date.now()})});
+ L.sort(function(a,c){return a.left-c.left});b.hidden=!L.length;if(!L.length)return;
+ var late=L[0].left<=0,t=Math.abs(L[0].left),q=function(n){return String(Math.floor(n)).padStart(2,'0')};
+ b.style.cssText='margin:0 0 12px;padding:14px 16px;border-radius:26px;text-align:center;color:#fff;background:'+(late?'#b4232f':'#8a4b08');
+ b.innerHTML='<div>'+(late?'⛔ Time khatam, remarks abhi bhi pending':'⏳ Remarks bharne ka time baaki')+'</div><div style="font-size:2.2em;font-weight:800;font-variant-numeric:tabular-nums">'+(late?'+':'')+q(t/36e5)+':'+q(t/6e4%60)+':'+q(t/1e3%60)+'</div>'+L.map(function(x){return'<div>'+E(x.name)+': '+x.n+' rows pending</div>'}).join('')}
+setInterval(dcTimer,1000);
 function listen(d){setNet('wait');
  d.collection(COL).onSnapshot(s=>{let ch=false;s.docChanges().forEach(c=>{if(c.type==='removed'||(c.doc.metadata&&c.doc.metadata.hasPendingWrites))return;
   const r=c.doc.data()||{},id=c.doc.id,L=S[id];if(L&&(r.upd||0)<=L.upd)return;
   let cols,rows;try{cols=JSON.parse(r.cols||'[]');rows=JSON.parse(r.rows||'[]')}catch(e){return}
   if(L&&dirty[id])toast('Sheet "'+L.name+'" was updated on another device (newer version kept)');
-  S[id]={id,name:r.name||id,ord:r.ord||0,del:!!r.del,upd:r.upd||0,cols,rows};delete dirty[id];ch=true});
+  S[id]={id,name:r.name||id,ord:r.ord||0,del:!!r.del,upd:r.upd||0,impAt:r.impAt||0,cols,rows};delete dirty[id];ch=true});
   if(ch){lsave();if(!S[cur]||S[cur].del)cur=(live()[0]||{}).id;SEL.clear();rAll()}
   if(!s.metadata.fromCache)setNet(Object.keys(dirty).length?'wait':'ok')},()=>setNet('err'));
  Object.keys(dirty).forEach(push)}
@@ -1949,9 +1960,9 @@ function mergeSheets(base,inc){var cols=((base&&base.cols)||[]).map(function(c){
  inc.rows.forEach(function(ir){var r=new Array(cols.length).fill("");ir.forEach(function(v,j){r[map[j]]=v});var k=ai>=0?String(r[ai]).trim():"";
   if(k&&idx.has(k)){var o=rows[idx.get(k)];r.forEach(function(v,j){if(v!=="")o[j]=v})}else{rows.push(r);if(k)idx.set(k,rows.length-1)}});
  return{cols:cols,rows:rows}}
-async function put(path,t,m,cid,upd){var js=JSON.stringify(m.rows);if(js.length>900000)throw new Error("Sheet too large for one cloud document ("+Math.round(js.length/1000)+" KB)");
+async function put(path,t,m,cid,upd,imp){var js=JSON.stringify(m.rows);if(js.length>900000)throw new Error("Sheet too large for one cloud document ("+Math.round(js.length/1000)+" KB)");
  var ord=DEFSN.findIndex(function(x){return x[0]===t.id});
- await DB().doc(path).set({name:t.name,ord:ord<0?100:ord,del:false,upd:upd||Date.now(),cols:JSON.stringify(m.cols),rows:js,center:cid||"master",by:"admin"})}
+ await DB().doc(path).set({name:t.name,ord:ord<0?100:ord,del:false,upd:upd||Date.now(),cols:JSON.stringify(m.cols),rows:js,center:cid||"master",by:"admin",impAt:imp||0})}
 function noteHtml(){var t=target(),nm=esc(t?t.name:"this sheet");return $("apmd").value==="replace"?"<div class='sub' style='margin-top:8px'>⚠ Sending <b>replaces the previous "+nm+"</b> at <b>every center</b>: the old data is cleared, and a sheet a center deleted is created again.</div>":"<div class='sub' style='margin-top:8px'>Merge keeps the existing rows and remarks. A sheet a center deleted is created again.</div>"}
 async function send(){var t=target(),rs=$("aprs");if(!PV)return;if(!t){rs.innerHTML="<span class='aperr'>Enter the new sheet name.</span>";return}
  if(!DB()){rs.innerHTML="<span class='aperr'>Cloud is not connected, so nothing was sent. Open this page inside Claude to sync.</span>";return}
@@ -1964,7 +1975,7 @@ async function send(){var t=target(),rs=$("aprs");if(!PV)return;if(!t){rs.innerH
   for(var i=0;i<list.length;i++){var c=list[i],rows=PV.groups[c]||[],inc={cols:PV.cols,rows:rows},b=await getDoc("ops_"+c+"/"+t.id),gone=!b||!!b.del,had=0;
    if(!gone){try{had=JSON.parse(b.rows||"[]").length}catch(e){}}
    if(gone)made++;
-   await put("ops_"+c+"/"+t.id,t,rep?inc:mergeSheets(gone?null:mp(b),inc),c,nu(b));
+   await put("ops_"+c+"/"+t.id,t,rep?inc:mergeSheets(gone?null:mp(b),inc),c,nu(b),rows.length?Date.now():((b&&b.impAt)||0));
    if(rows.length)sent++;else if(rep&&had)cleared++}
   rs.innerHTML="<b class='apok'>Done.</b> "+esc(t.name)+" "+(rep?"replaced":"merged")+" at "+list.length+" center"+(list.length===1?"":"s")+": "+sent+" with rows"+(rep?", previous data cleared at all of them":"")+(cleared?" ("+cleared+" center"+(cleared===1?"":"s")+" now empty)":"")+(made?", sheet created again at "+made+" center"+(made===1?"":"s")+" where it was missing or deleted":"")+".";
   toast("Excel sent to "+list.length+" centers");load()}
@@ -2386,11 +2397,11 @@ function homeChatOpen(){var v=$("v0"),c=$("hcc");return v&&!v.classList.contains
 function renderC(){if(!$("hcch"))return;var ch=myChans(),tot=0,s=$("hcch"),cur=s.value||CHN;
  s.innerHTML=ch.map(function(x){var u=unread(x[0],ME,SEEN);tot+=u;return'<option value="'+E(x[0])+'">'+x[1]+(u?" ("+u+")":"")+"</option>"}).join("");s.value=ch.some(function(x){return x[0]===cur})?cur:"all";CHN=s.value;
  var L=sorted(function(m){return inChan(m,CHN,ME)}).slice(-80);
- $("hcmsgs").innerHTML=L.length?L.map(function(m){var mine=m.f===ME;return'<div class="hm-b '+(mine?"hm-u":"hm-a")+'"><small>'+(mine?"You":E(m.n||nm(m.f)))+" · "+tm(m.t)+"</small>"+E(m.x)+"</div>"}).join(""):'<div class="sub">No messages here yet. Say hello 👋</div>';
+ $("hcmsgs").innerHTML=L.length?L.map(function(m){var mine=m.f===ME;return'<div class="hm-b '+(mine?"hm-u":"hm-a")+'"><small>'+(mine?"You":E(m.n||nm(m.f)))+" · "+tm(m.t)+"</small>"+E(hubClean(m.x))+"</div>"}).join(""):'<div class="sub">No messages here yet. Say hello 👋</div>';
  if(homeChatOpen()){var last=L.length?L[L.length-1].t:0;if(last>(SEEN[CHN]||0)){SEEN[CHN]=last;try{localStorage.setItem("chat_seen_"+ME,JSON.stringify(SEEN))}catch(e){}}$("hcmsgs").scrollTop=$("hcmsgs").scrollHeight}
  var tt=0;ch.forEach(function(x){tt+=unread(x[0],ME,SEEN)});setB($("hcbadge"),tt);setB($("dbHome"),tt);
  $("hcnote").textContent=DBX()?"":"Chat needs the cloud connection (please log in)."}
-function sendC(){var i=$("hcin"),t=i.value.trim();if(!t)return;var d=DBX();if(!d||!ME){toast("Chat needs the cloud connection");return}
+function sendC(){var i=$("hcin"),t=i.value.trim();if(!t)return;if(hubBad(t)){toast("Galat shabd hata kar message bhejein");return}var d=DBX();if(!d||!ME){toast("Chat needs the cloud connection");return}
  var id=uid("m_"),m={f:ME,n:nm(ME),to:CHN,x:t.slice(0,500),t:Date.now()};CH[id]=Object.assign({id:id},m);i.value="";renderC();
  d.doc("chat/"+id).set(m).catch(function(){toast("Message could not be sent")})}
 $("hcch").addEventListener("change",function(){CHN=this.value;renderC()});$("hcsend").onclick=sendC;$("hcin").addEventListener("keydown",function(e){if(e.key==="Enter")sendC()});
@@ -2416,16 +2427,16 @@ $("rcsend").onclick=function(){var s=window.opsSelected?opsSelected():null;if(!s
 function adminVisible(){var p=$("apage");return p&&p.classList.contains("show")}
 window.hubTiles=function(){var op=Object.keys(RC).filter(function(k){return RC[k].st!=="done"}).length,un=unread("all","ADMIN",SEENA);centers().forEach(function(c){un+=unread(c,"ADMIN",SEENA)});return"<div><b>"+op+"</b><span>RCA requests open</span></div><div><b>"+un+"</b><span>Unread chat messages</span></div>"}
 window.hubRenderHL=function(){var h=$("aphl");if(!h)return;var P=Object.keys(RC).map(function(k){return RC[k]}).filter(function(r){return r.st==="pending"}).sort(function(a,b){return b.t-a.t}),M=sorted(function(){return true}).filter(function(m){return m.f!=="ADMIN"&&(m.to==="ADMIN"||m.to==="all")}).slice(-5).reverse();
- h.innerHTML='<div><h4>📨 RCA waiting for you <button type="button" class="hbtn sm" id="hlr">Open</button></h4>'+(P.length?P.slice(0,5).map(function(r){return'<div class="it"><b>'+E(nm(r.c))+"</b> · "+E(r.sheet)+" · "+r.n+" rows<br><span class='sub'>"+tm(r.t)+(r.note?" · "+E(r.note):"")+"</span></div>"}).join(""):'<div class="sub">No pending RCA. 🎉</div>')+'</div><div><h4>💬 Latest messages <button type="button" class="hbtn sm" id="hlc">Open chat</button></h4>'+(M.length?M.map(function(m){return'<div class="it"><b>'+E(m.n||nm(m.f))+"</b> → "+E(nm(m.to===ME?"ADMIN":m.to))+"<br>"+E(m.x).slice(0,90)+"</div>"}).join(""):'<div class="sub">No messages yet.</div>')+"</div>";
+ h.innerHTML='<div><h4>📨 RCA waiting for you <button type="button" class="hbtn sm" id="hlr">Open</button></h4>'+(P.length?P.slice(0,5).map(function(r){return'<div class="it"><b>'+E(nm(r.c))+"</b> · "+E(r.sheet)+" · "+r.n+" rows<br><span class='sub'>"+tm(r.t)+(r.note?" · "+E(r.note):"")+"</span></div>"}).join(""):'<div class="sub">No pending RCA. 🎉</div>')+'</div><div><h4>💬 Latest messages <button type="button" class="hbtn sm" id="hlc">Open chat</button></h4>'+(M.length?M.map(function(m){return'<div class="it"><b>'+E(m.n||nm(m.f))+"</b> → "+E(nm(m.to===ME?"ADMIN":m.to))+"<br>"+E(hubClean(m.x)).slice(0,90)+"</div>"}).join(""):'<div class="sub">No messages yet.</div>')+"</div>";
  var a=$("hlr"),b=$("hlc");if(a)a.onclick=function(){$("apt4").click()};if(b)b.onclick=function(){$("apt5").click()}}
 function adChans(){var o=[["all","📣 All centers (broadcast)"]];centers().forEach(function(c){o.push([c,"🏢 "+nm(c)])});return o}
 window.hubAdminChat=function(){var s=$("achn"),cur=s.value||ACH,ch=adChans(),tot=0;
  s.innerHTML=ch.map(function(x){var u=unread(x[0],"ADMIN",SEENA);tot+=u;return'<option value="'+E(x[0])+'">'+x[1]+(u?" ("+u+")":"")+"</option>"}).join("");s.value=ch.some(function(x){return x[0]===cur})?cur:"all";ACH=s.value;
  var L=sorted(function(m){return inChan(m,ACH,"ADMIN")}).slice(-100);
- $("amsgs").innerHTML=L.length?L.map(function(m){var mine=m.f==="ADMIN";return'<div class="hm-b '+(mine?"hm-u":"hm-a")+'"><small>'+(mine?"You (Manager)":E(m.n||nm(m.f)))+" · "+tm(m.t)+'<span class="x" data-del="'+E(m.id)+'" title="Delete">🗑</span></small>'+E(m.x)+"</div>"}).join(""):'<div class="sub">No messages here yet.</div>';
+ $("amsgs").innerHTML=L.length?L.map(function(m){var mine=m.f==="ADMIN";return'<div class="hm-b '+(mine?"hm-u":"hm-a")+'"><small>'+(mine?"You (Manager)":E(m.n||nm(m.f)))+" · "+tm(m.t)+'<span class="x" data-del="'+E(m.id)+'" title="Delete">🗑</span></small>'+E(hubClean(m.x))+"</div>"}).join(""):'<div class="sub">No messages here yet.</div>';
  if(adminVisible()&&!$("apch").classList.contains("hide")){var last=L.length?L[L.length-1].t:0;if(last>(SEENA[ACH]||0)){SEENA[ACH]=last;try{localStorage.setItem("chat_seen_admin",JSON.stringify(SEENA))}catch(e){}}$("amsgs").scrollTop=$("amsgs").scrollHeight}
  var t2=0;ch.forEach(function(x){t2+=unread(x[0],"ADMIN",SEENA)});setB($("apt5b"),t2)}
-function sendA(){var i=$("ain"),t=i.value.trim();if(!t)return;var d=DBX();if(!d){toast("Needs the cloud connection");return}var id=uid("m_"),m={f:"ADMIN",n:"Manager (Rahul Singh)",to:ACH,x:t.slice(0,500),t:Date.now()};CH[id]=Object.assign({id:id},m);i.value="";hubAdminChat();d.doc("chat/"+id).set(m).catch(function(){toast("Message could not be sent")})}
+function sendA(){var i=$("ain"),t=i.value.trim();if(!t)return;if(hubBad(t)){toast("Galat shabd hata kar message bhejein");return}var d=DBX();if(!d){toast("Needs the cloud connection");return}var id=uid("m_"),m={f:"ADMIN",n:"Manager (Rahul Singh)",to:ACH,x:t.slice(0,500),t:Date.now()};CH[id]=Object.assign({id:id},m);i.value="";hubAdminChat();d.doc("chat/"+id).set(m).catch(function(){toast("Message could not be sent")})}
 $("achn").addEventListener("change",function(){ACH=this.value;hubAdminChat()});$("asend").onclick=sendA;$("ain").addEventListener("keydown",function(e){if(e.key==="Enter")sendA()});
 $("amsgs").addEventListener("click",function(e){var x=e.target.closest("[data-del]");if(!x)return;var d=DBX();if(d){delete CH[x.dataset.del];d.doc("chat/"+x.dataset.del).delete();hubAdminChat()}});
 $("acold").onclick=function(){var d=DBX();if(!d)return;var lim=Date.now()-7*864e5,n=0;Object.keys(CH).forEach(function(k){if(CH[k].t<lim){d.doc("chat/"+k).delete();delete CH[k];n++}});toast(n+" old messages removed");hubAdminChat()};
@@ -2445,7 +2456,7 @@ window.hubRenderAll=hubRenderAll;
 function relevant(m){return m.f!==ME&&(m.to==="all"||m.to===ME)}
 function attach(d){
  d.collection("chat").onSnapshot(function(s){var ch=[];s.docChanges().forEach(function(c){var id=c.doc.id,v=c.doc.data()||{};if(c.type==="removed"){delete CH[id];return}if(!v.x)return;var isNew=!CH[id];CH[id]={id:id,f:v.f,n:v.n,to:v.to,x:v.x,t:+v.t||0};if(!first&&isNew&&ME&&relevant(CH[id])&&!(homeChatOpen()&&inChan(CH[id],CHN,ME)))ch.push(CH[id])});
-  first=false;hubRenderAll();ch.slice(-2).forEach(function(m){toast("💬 "+(m.n||nm(m.f))+": "+String(m.x).slice(0,60))})},function(){});
+  first=false;hubRenderAll();ch.slice(-2).forEach(function(m){toast("💬 "+(m.n||nm(m.f))+": "+String(hubClean(m.x)).slice(0,60))})},function(){});
  d.collection("rca").onSnapshot(function(s){var up=[];s.docChanges().forEach(function(c){var id=c.doc.id,v=c.doc.data()||{};if(c.type==="removed"){delete RC[id];return}var old=RC[id];RC[id]=Object.assign({id:id},v);if(!firstR&&old&&v.c===ME&&old.st!==v.st&&v.by)up.push(v)});
   firstR=false;hubRenderAll();up.forEach(function(v){toast("📨 RCA update from the Manager: "+stl(v.st))})},function(){})}
 var tr=0,iv=setInterval(function(){var d=DBX();if(d){clearInterval(iv);attach(d)}else if(++tr>40)clearInterval(iv)},500);
@@ -2946,6 +2957,92 @@ $("celShare").onclick=function(){if(!CAN){if(!ROWS.length){toast("No ranked ride
 $("celsh2").onclick=shareNow;$("celx").onclick=function(){$("celov").classList.remove("show")};$("celov").addEventListener("click",function(e){if(e.target===this)this.classList.remove("show")});
 $("celPrint").onclick=function(){document.body.classList.add("pcel");var done=function(){document.body.classList.remove("pcel");window.removeEventListener("afterprint",done)};window.addEventListener("afterprint",done);window.print()};
 })();
+</script>
+<!-- LG step 1: admin look + bottom tabs. Display only. -->
+<style id="lg1">
+#apage{--card:rgba(32,40,62,.62);--bd:rgba(255,255,255,.14);--mut:#aab4cc;--tx:#f2f5ff;--txt:#f2f5ff;--fg:#f2f5ff;--text:#f2f5ff;--ok:#34d399;color:#f2f5ff;color-scheme:dark;
+background:radial-gradient(60vmax 50vmax at 0% 0%,rgba(139,92,246,.30),transparent 60%),radial-gradient(55vmax 45vmax at 100% 30%,rgba(34,211,238,.20),transparent 60%),radial-gradient(55vmax 45vmax at 20% 100%,rgba(16,185,129,.18),transparent 60%),#0b0f17}
+#apage :is(.apbox,.apst>div,.aphl>div,.alc,.aptw,.rcc){background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,0) 45%),var(--card);border:1px solid var(--bd);border-top-color:rgba(255,255,255,.38);border-radius:26px;box-shadow:0 10px 30px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.12);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%)}
+#apage .aptw{padding:6px 12px}
+#apage :is(button){border-radius:999px;min-height:42px;border:1px solid rgba(196,181,253,.35);background:rgba(139,92,246,.20);color:#f2f5ff}
+#apage button.pri{background:linear-gradient(180deg,rgba(167,139,250,.85),rgba(124,58,237,.75));color:#fff}
+#apage :is(input,select,textarea){background:rgba(8,12,22,.65);color:#f2f5ff;border:1px solid var(--bd);border-radius:16px;font-size:16px}
+#apage :is(input,textarea)::placeholder{color:#8f9ab5}
+#apage .aperr{color:#ff8a7a}#apage .apok{color:#34d399}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#apage :is(.apbox,.apst>div,.aphl>div,.alc,.aptw,.rcc,.lgbar,.lgmore){background:#182033}}
+#apage .aptabs{display:none}
+#apmain{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+#apage #apov[data-v="home"]>:not(.apst,.apact,.aphl),#apage #apov[data-v="centers"]>:is(.apst,.aphl){display:none}
+#apage #apov[data-v="centers"] .apact>:is(#aprep,#apbak,#appw){display:none}
+#apage .lgbar,#apage .lgmore{position:fixed;left:50%;transform:translateX(-50%);z-index:5;width:min(520px,calc(100% - 20px));background:rgba(24,30,50,.82);border:1px solid var(--bd);border-top-color:rgba(255,255,255,.38);box-shadow:0 10px 30px rgba(0,0,0,.4);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%)}
+#apage .lgbar{bottom:calc(10px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:6px;border-radius:999px}
+#apage .lgbar button{border:0;background:none;padding:4px 0;min-height:48px;font-size:12px;position:relative}
+#apage .lgbar button.on{background:rgba(139,92,246,.55)}
+#apage .lgbar i{position:absolute;top:2px;right:6px;font-style:normal;font-size:10px;background:#ff6f61;color:#1a0705;border-radius:99px;padding:0 5px}
+#apage .lgbar i:empty{display:none}
+#apage .lgmore{bottom:calc(82px + env(safe-area-inset-bottom,0px));display:grid;gap:8px;padding:12px;border-radius:26px}
+#apage .lgmore[hidden]{display:none}
+@media(max-width:600px){#apage .aphl{grid-template-columns:1fr}}
+</style>
+<script id="lg1js">
+(function(){
+var $=function(i){return document.getElementById(i)},main=$('apmain'),ov=$('apov');if(!main||!ov)return;
+var view='home',bar=document.createElement('nav'),more=document.createElement('div');
+bar.className='lgbar';more.className='lgmore';more.hidden=true;
+bar.innerHTML=[['home','Home'],['rca','RCA'],['imp','Excel import'],['chat','Chat'],['more','More']].map(function(x){return'<button type="button" data-v="'+x[0]+'">'+x[1]+'<i></i></button>'}).join('');
+more.innerHTML='<button type="button" data-t="centers">Centers</button><button type="button" data-t="apt3">Security</button>';
+main.append(more,bar);ov.dataset.v=view;
+function sync(){var on=['apt1','apt2','apt3','apt4','apt5'].filter(function(i){return $(i).classList.contains('on')})[0];
+ var a={apt1:view==='home'?'home':'more',apt2:'imp',apt4:'rca',apt5:'chat'}[on]||'more';
+ bar.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b.dataset.v===a)});
+ bar.querySelector('[data-v="rca"] i').textContent=$('apt4b').textContent;
+ bar.querySelector('[data-v="chat"] i').textContent=$('apt5b').textContent}
+bar.onclick=function(e){var b=e.target.closest('button');if(!b)return;var v=b.dataset.v;
+ if(v==='more'){more.hidden=!more.hidden;return}
+ more.hidden=true;
+ if(v==='home'){view=v;ov.dataset.v=v}
+ $({home:'apt1',rca:'apt4',imp:'apt2',chat:'apt5'}[v]).click();
+ $('apage').scrollTop=0;sync()};
+more.onclick=function(e){var b=e.target.closest('button');if(!b)return;more.hidden=true;if(b.dataset.t==='centers'){view=ov.dataset.v='centers';$('apt1').click();sync()}else $(b.dataset.t).click();$('apage').scrollTop=0};
+new MutationObserver(sync).observe(main.querySelector('.aptabs'),{subtree:true,childList:true,characterData:true,attributes:true});
+sync();
+})();
+</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&display=swap">
+<style id="webhero">
+[data-theme="web"]{color-scheme:dark;--bg:#0a1030;--bg0:#0a1030;--bg1:#0a1030;--bg2:#0d1540;--bgt:#2a0d2c;--card:rgba(17,28,74,.90);--card2:rgba(255,255,255,.07);--solid:#111c4a;--panel:rgba(12,20,58,.94);--tx:#fff;--mut:#b9c6f2;--bd:rgba(120,160,255,.38);--ov:255 255 255;--red:#e5202e;--red2:#ff5a63;--redd:#8e0f19;--redl:#ffc2c6;--ar:229 32 46;--al:255 90 99;--ad:142 15 25}
+html[data-theme="web"] body,html[data-theme="web"] #apage{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27420%27%20height%3D%27420%27%20fill%3D%27none%27%20stroke%3D%27white%27%20stroke-opacity%3D%27.22%27%3E%3Cpath%20d%3D%27M0%200L420%200%27/%3E%3Cpath%20d%3D%27M0%200L406%20109%27/%3E%3Cpath%20d%3D%27M0%200L364%20210%27/%3E%3Cpath%20d%3D%27M0%200L297%20297%27/%3E%3Cpath%20d%3D%27M0%200L210%20364%27/%3E%3Cpath%20d%3D%27M0%200L109%20406%27/%3E%3Cpath%20d%3D%27M0%200L0%20420%27/%3E%3Cpath%20d%3D%27M55%200Q46%206%2053%2014Q43%2018%2048%2027Q37%2029%2039%2039Q29%2037%2028%2048Q18%2043%2014%2053Q6%2046%200%2055%27/%3E%3Cpath%20d%3D%27M115%200Q97%2013%20111%2030Q91%2038%20100%2057Q78%2060%2081%2081Q60%2078%2058%20100Q38%2091%2030%20111Q13%2097%200%20115%27/%3E%3Cpath%20d%3D%27M175%200Q148%2019%20169%2045Q138%2057%20152%2087Q118%2091%20124%20124Q91%20118%2088%20152Q57%20138%2045%20169Q19%20148%200%20175%27/%3E%3Cpath%20d%3D%27M235%200Q199%2026%20227%2061Q185%2077%20204%20117Q159%20122%20166%20166Q122%20159%20118%20204Q77%20185%2061%20227Q26%20199%200%20235%27/%3E%3Cpath%20d%3D%27M295%200Q249%2033%20285%2076Q232%2096%20255%20147Q200%20153%20209%20209Q153%20200%20148%20255Q96%20232%2076%20285Q33%20249%200%20295%27/%3E%3Cpath%20d%3D%27M355%200Q300%2040%20343%2092Q280%20116%20307%20177Q240%20184%20251%20251Q184%20240%20178%20307Q116%20280%2092%20343Q40%20300%200%20355%27/%3E%3Cpath%20d%3D%27M415%200Q351%2046%20401%20107Q327%20135%20359%20207Q281%20215%20293%20293Q215%20281%20208%20359Q135%20327%20107%20401Q46%20351%200%20415%27/%3E%3C/svg%3E") no-repeat left top,radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.5px) 0 0/9px 9px,linear-gradient(160deg,#3a0b1e 0%,#0a1030 40%,#0b1d5c 100%) fixed!important}
+[data-theme="web"] :is(.apbox,.apst>div,.aphl>div,.alc,.aptw,.rcc,.card){background:var(--card)!important;border:2px solid #05081c!important;border-radius:16px!important;box-shadow:0 0 0 1px var(--bd),5px 5px 0 #e5202e!important}
+[data-theme="web"] :is(button.pri,#apage button.pri){background:#e5202e!important;color:#fff!important;border:2px solid #05081c!important;box-shadow:3px 3px 0 #2458d6}
+[data-theme="web"] :is(h1,h2,h3,.apn,.sec){font-family:Bangers,Impact,system-ui,sans-serif;letter-spacing:.04em;text-shadow:2px 2px 0 #05081c}
+[data-theme="web"] #apage .lgbar button.on{background:#e5202e}
+</style>
+<style id="webhero-login">
+html[data-theme="web"] #login{--tx:#fff;--mut:#b9c6f2;--bd:rgba(120,160,255,.38);--card2:#0b1440;--solid:#111c4a;color:#fff;background:#0a1030}
+html[data-theme="web"] #login::before{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27420%27%20height%3D%27420%27%20fill%3D%27none%27%20stroke%3D%27white%27%20stroke-opacity%3D%27.22%27%3E%3Cpath%20d%3D%27M0%200L420%200%27/%3E%3Cpath%20d%3D%27M0%200L406%20109%27/%3E%3Cpath%20d%3D%27M0%200L364%20210%27/%3E%3Cpath%20d%3D%27M0%200L297%20297%27/%3E%3Cpath%20d%3D%27M0%200L210%20364%27/%3E%3Cpath%20d%3D%27M0%200L109%20406%27/%3E%3Cpath%20d%3D%27M0%200L0%20420%27/%3E%3Cpath%20d%3D%27M55%200Q46%206%2053%2014Q43%2018%2048%2027Q37%2029%2039%2039Q29%2037%2028%2048Q18%2043%2014%2053Q6%2046%200%2055%27/%3E%3Cpath%20d%3D%27M115%200Q97%2013%20111%2030Q91%2038%20100%2057Q78%2060%2081%2081Q60%2078%2058%20100Q38%2091%2030%20111Q13%2097%200%20115%27/%3E%3Cpath%20d%3D%27M175%200Q148%2019%20169%2045Q138%2057%20152%2087Q118%2091%20124%20124Q91%20118%2088%20152Q57%20138%2045%20169Q19%20148%200%20175%27/%3E%3Cpath%20d%3D%27M235%200Q199%2026%20227%2061Q185%2077%20204%20117Q159%20122%20166%20166Q122%20159%20118%20204Q77%20185%2061%20227Q26%20199%200%20235%27/%3E%3Cpath%20d%3D%27M295%200Q249%2033%20285%2076Q232%2096%20255%20147Q200%20153%20209%20209Q153%20200%20148%20255Q96%20232%2076%20285Q33%20249%200%20295%27/%3E%3Cpath%20d%3D%27M355%200Q300%2040%20343%2092Q280%20116%20307%20177Q240%20184%20251%20251Q184%20240%20178%20307Q116%20280%2092%20343Q40%20300%200%20355%27/%3E%3Cpath%20d%3D%27M415%200Q351%2046%20401%20107Q327%20135%20359%20207Q281%20215%20293%20293Q215%20281%20208%20359Q135%20327%20107%20401Q46%20351%200%20415%27/%3E%3C/svg%3E") no-repeat left top,linear-gradient(160deg,#4a0c20,#0a1030 45%,#0b1d5c)}
+html[data-theme="web"] #login .lgf{border:2px solid #05081c;background:none;box-shadow:0 0 0 1px rgba(120,160,255,.5),6px 6px 0 #e5202e}
+html[data-theme="web"] #login :is(.lgtitle,.lgtitle span,.lgp,.lglogo,.lgmid){color:#fff}
+html[data-theme="web"] #login .lgtitle{font-family:Bangers,Impact,system-ui,sans-serif;letter-spacing:.03em;text-shadow:3px 3px 0 #05081c}
+html[data-theme="web"] #login .lgtitle span{color:#ff5a63}
+html[data-theme="web"] #login .lgsun{background:radial-gradient(circle at 40% 35%,#ff5a63,#b3101c)}
+html[data-theme="web"] #login .lgmist{display:none}
+html[data-theme="web"] #login .lggrass path{fill:#05081c}
+html[data-theme="web"] #login .lgtruck>g:first-of-type{fill:#1d4ed8}
+html[data-theme="web"] #login .lgbig{-webkit-text-stroke-color:rgba(255,255,255,.28)}
+html[data-theme="web"] #login .lgb{background:#1d4ed8;color:#fff;border:2px solid #05081c;box-shadow:3px 3px 0 #05081c}
+html[data-theme="web"] #login .lgb.dark{background:#e5202e}
+html[data-theme="web"] #login .lgmodal{background:rgba(5,8,28,.75)}
+html[data-theme="web"] #login .lcard{background:#111c4a;color:#fff;border:2px solid #05081c;box-shadow:0 0 0 1px rgba(120,160,255,.5),6px 6px 0 #e5202e}
+html[data-theme="web"] #login .lcard h2{color:#fff;-webkit-text-fill-color:#fff}
+html[data-theme="web"] #login .lcard .sub{color:#b9c6f2}
+html[data-theme="web"] #login .lcard :is(input,select){background:#0b1440;color:#fff;border-color:rgba(120,160,255,.45)}
+html[data-theme="web"] #login .lcard .pri{background:#e5202e;color:#fff}
+html[data-theme="web"] #login .lcard .lo{color:#fff;border-color:rgba(255,255,255,.4)}
+#lgTheme{position:absolute;left:50%;transform:translateX(-50%);bottom:max(10px,env(safe-area-inset-bottom,0px));z-index:4;white-space:nowrap;padding:10px 16px;border-radius:99px;border:2px solid #05081c;background:#e5202e;color:#fff;font:700 14px system-ui}
+</style>
+<script>
+(function(){var l=document.getElementById('login');if(!l)return;var h=l.querySelector('.lgf')||l,b=document.createElement('button');b.type='button';b.id='lgTheme';b.textContent='🕸️ Theme';
+b.onclick=function(){applyTheme(document.documentElement.getAttribute('data-theme')==='web'?'red':'web')};h.appendChild(b)})();
 </script>
 </body>
 </html>
