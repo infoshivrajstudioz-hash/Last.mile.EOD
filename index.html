@@ -763,8 +763,8 @@ html[data-theme="mist"] .head h1,html[data-theme="mist"] .hhero h2{color:#14161a
 <label class="mll">To / Queue (optional)<input type="text" id="mlto" autocomplete="off" placeholder="name@company.com"></label>
 <label class="mll">Subject<input type="text" id="mlsu" autocomplete="off"></label>
 <label class="mll">Message<textarea id="mlbo" rows="9"></textarea></label>
-<div class="sub">Use {awb} {rider} {remarks} {date} {center} in the text. They are filled in below.</div>
-<div class="mlrow"><label>AWB(s) (one per line)<textarea id="mlaw" rows="3" placeholder="Paste AWBs here"></textarea></label><div><label>Rider / customer<input type="text" id="mlri" autocomplete="off"></label><label>Remarks<input type="text" id="mlre" autocomplete="off"></label></div></div>
+<div class="sub">Use {awb} {rider} {amount} {remarks} {date} {center} {table} in the text. They are filled in below.</div>
+<div class="mlrow"><label>AWB(s) (one per line, or AWB, Rider, Amount)<textarea id="mlaw" rows="3" placeholder="Paste AWBs here"></textarea></label><div><label>Rider / customer<input type="text" id="mlri" autocomplete="off"></label><label>Remarks<input type="text" id="mlre" autocomplete="off"></label><label>Amount<input type="text" id="mlam" inputmode="decimal" autocomplete="off"></label></div></div>
 <div class="mlpv" id="mlpv"></div>
 <div class="shr"><button type="button" class="pri" id="mlcp">📋 Copy mail</button><button type="button" id="mlcs">Copy subject</button><button type="button" id="mlop">Open in mail app</button><button type="button" id="mldl">Delete template</button></div></div></div></div>
 <div class="mbar hide" id="mbar"></div>
@@ -2239,46 +2239,64 @@ showHome();
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
-var CN=(typeof CENTER!=="undefined"&&CENTER)||"default",LK="mail_v1_"+CN,PATH="mail_"+CN+"/tpl";
+var CN=(typeof CENTER!=="undefined"&&CENTER)||"default",OWN=CN===DEF_CENTER,LK=OWN?"mail_v1_"+CN:"mail_shared_v1",PATH="mail_"+DEF_CENTER+"/tpl";
 var DEF=[
+{id:"d1",type:"mail",title:"Debit mail",to:"",subject:"Debit request – {center} – {date}",body:"Dear Sir,\n\nPlease find below the debit details. {remarks}\n\n{table}\n\nKindly do the needful.\n\nRegards,\n{center}"},
 {id:"m1",type:"mail",title:"Escalation reply – delivery attempt",to:"",subject:"Re: Escalation – AWB {awb} – {center}",body:"Hello Team,\n\nRegarding AWB {awb}: our rider {rider} attempted the delivery on {date}. {remarks}\n\nKindly note the status and tell us if any further action is required.\n\nRegards,\n{center}"},
-{id:"m2",type:"mail",title:"Ageing shipment – status update",to:"",subject:"Ageing shipment update – {center} – {date}",body:"Hello Team,\n\nStatus update for the ageing shipments:\n{awb}\n\n{remarks}\n\nThese will be attempted on priority. Please advise if any shipment needs to be returned.\n\nRegards,\n{center}"},
+{id:"m2",type:"mail",title:"Ageing shipment – status update",to:"",subject:"Ageing shipment update – {center} – {date}",body:"Hello Team,\n\nStatus update for the ageing shipments:\n{table}\n\n{remarks}\n\nThese will be attempted on priority. Please advise if any shipment needs to be returned.\n\nRegards,\n{center}"},
 {id:"m3",type:"mail",title:"RTO / return request",to:"",subject:"RTO request – AWB {awb} – {center}",body:"Hello Team,\n\nPlease initiate RTO for AWB {awb}. Reason: {remarks}\nLast attempt by {rider} on {date}.\n\nRegards,\n{center}"},
 {id:"m4",type:"mail",title:"Rider shortage intimation",to:"",subject:"Rider shortage – {center} – {date}",body:"Hello Sir/Madam,\n\nToday ({date}) {rider} is absent / unavailable at {center}. {remarks}\n\nKindly arrange support to avoid delivery impact.\n\nRegards,\n{center}"},
 {id:"t1",type:"ticket",title:"Ticket – customer not reachable (NDR)",to:"",subject:"NDR – customer not reachable – AWB {awb}",body:"Center: {center}\nDate: {date}\nAWB: {awb}\nRider: {rider}\nIssue: Customer not reachable after multiple attempts.\nDetails: {remarks}\nRequest: Please share an alternate contact / advise next action."},
 {id:"t2",type:"ticket",title:"Ticket – damaged / lost shipment",to:"",subject:"Damaged / lost shipment – AWB {awb}",body:"Center: {center}\nDate: {date}\nAWB: {awb}\nReported by: {rider}\nIssue: {remarks}\nRequest: Please register the claim and share the next steps."},
 {id:"t3",type:"ticket",title:"Ticket – address correction",to:"",subject:"Address correction – AWB {awb}",body:"Center: {center}\nDate: {date}\nAWB: {awb}\nRider: {rider}\nIssue: Address is incomplete / wrong. {remarks}\nRequest: Please confirm the correct address with the customer."}];
 function cp(o){return JSON.parse(JSON.stringify(o))}
-var S={list:cp(DEF),upd:0},sel="m1",flt="all",pt=null,ready=false;
+var S={list:cp(DEF),upd:0,v2:1},sel="d1",flt="all",pt=null,ready=false;
 try{var t0=JSON.parse(localStorage.getItem(LK)||"null");if(t0&&Array.isArray(t0.list)&&t0.list.length)S=t0}catch(e){}
 function E(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function mig(){if(S.v2)return;S.v2=1;if(!S.list.some(function(x){return x.id==="d1"}))S.list.unshift(cp(DEF[0]));
+ S.list.forEach(function(x){if(x.id==="m2")x.body=x.body.replace("ageing shipments:\n{awb}","ageing shipments:\n{table}")})}
+mig();
 function cur(){for(var i=0;i<S.list.length;i++)if(S.list[i].id===sel)return S.list[i];return null}
 function DBX(){return typeof dbr!=="undefined"?dbr:null}
 function st(t){var e=$("mlst");e.textContent=t;e.className="opsst"}
-function save(){S.upd=Date.now();try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}if(ready){clearTimeout(pt);pt=setTimeout(function(){var d=DBX();if(!d)return;st("☁ Saving…");d.doc(PATH).set({list:S.list,upd:S.upd}).then(function(){st("☁ Synced ✓")},function(){st("⚠ Sync issue")})},700)}}
-function fill(t){var aw=$("mlaw").value.split(/[\s,;]+/).filter(Boolean),d=new Date(),ds=d.toLocaleDateString([],{day:"2-digit",month:"short",year:"numeric"});
- return String(t).replace(/\{awb\}/g,aw.length?aw.join(", "):"[AWB]").replace(/\{rider\}/g,$("mlri").value.trim()||"[rider]").replace(/\{remarks\}/g,$("mlre").value.trim()).replace(/\{date\}/g,ds).replace(/\{center\}/g,typeof CNAME!=="undefined"?CNAME:"")}
-function preview(){var c=cur();$("mlpv").textContent=c?"Subject: "+fill(c.subject)+"\n\n"+fill(c.body):""}
+function save(){if(!OWN)return;S.upd=Date.now();try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}if(ready){clearTimeout(pt);pt=setTimeout(function(){var d=DBX();if(!d)return;st("☁ Saving…");d.doc(PATH).set({list:S.list,upd:S.upd,v2:1}).then(function(){st("☁ Synced ✓")},function(e){st("⚠ Save error: "+((e&&e.code)||"unknown"))})},700)}}
+function rows(){var out=[],ri=$("mlri").value.trim(),am=$("mlam").value.trim(),isA=function(x){return/^[A-Z]{0,5}\d{8,}$/i.test(x)};
+ $("mlaw").value.split(/\n/).forEach(function(l){var p=l.trim().split(/\s*[\t,;|]\s*/);if(!p[0])return;
+  if(p.every(function(x){return!x||x.split(/\s+/).every(isA)}))p.join(" ").split(/\s+/).filter(Boolean).forEach(function(a){out.push([a,ri,am])});
+  else out.push([p[0],p[1]||ri,p.slice(2).join("")||am])});return out}
+function fill(t){var R=rows(),aw=R.map(function(r){return r[0]}),ds=new Date().toLocaleDateString([],{day:"2-digit",month:"short",year:"numeric"});
+ return String(t).replace(/\{awb\}/g,function(){return aw.length?aw.join(", "):"[AWB]"}).replace(/\{rider\}/g,function(){return $("mlri").value.trim()||(R[0]&&R[0][1])||"[rider]"}).replace(/\{amount\}/g,function(){return $("mlam").value.trim()||(R[0]&&R[0][2])||"[amount]"}).replace(/\{remarks\}/g,function(){return $("mlre").value.trim()}).replace(/\{date\}/g,function(){return ds}).replace(/\{center\}/g,function(){return typeof CNAME!=="undefined"?CNAME:""})}
+function tblHtml(){var R=rows();while(R.length<3)R.push(["","",""]);
+ var c="border:1px solid #000;padding:2px 8px;text-align:center;color:#000;font-family:Arial,sans-serif;font-size:13px;height:18px;width:33.33%;";
+ return'<table border="1" cellspacing="0" cellpadding="0" style="border-collapse:collapse;width:100%;max-width:420px;table-layout:fixed;white-space:normal"><tr>'+["AWB","Rider","Amount"].map(function(h){return'<th bgcolor="#ffff00" style="'+c+'background:#ffff00;font-weight:normal">'+h+"</th>"}).join("")+"</tr>"+R.map(function(r){return"<tr>"+r.map(function(v){return'<td bgcolor="#ffffff" style="'+c+'background:#fff">'+(E(v)||"&nbsp;")+"</td>"}).join("")+"</tr>"}).join("")+"</table>"}
+function tblText(){return["AWB\tRider\tAmount"].concat(rows().map(function(r){return r.join("\t")})).join("\n")}
+function bodyText(c){return fill(c.body).split("{table}").join(tblText())}
+function bodyHtml(c){return fill(c.body).split("{table}").map(E).join(tblHtml())}
+function preview(){var c=cur();$("mlpv").innerHTML=c?E("Subject: "+fill(c.subject))+"\n\n"+bodyHtml(c):""}
 function render(){var c=cur();
  $("mllist").innerHTML=S.list.filter(function(x){return flt==="all"||x.type===flt}).map(function(x){return'<button type="button" class="mli'+(x.id===sel?" on":"")+'" data-id="'+E(x.id)+'"><span>'+(x.type==="ticket"?"🎫":"✉️")+'</span><span>'+E(x.title)+"<small>"+(x.type==="ticket"?"Ticket":"Mail")+"</small></span></button>"}).join("")||'<div class="sub">No templates here.</div>';
  document.querySelectorAll("#mlseg button").forEach(function(b){b.classList.toggle("on",b.dataset.f===flt)});
  if(c){$("mlty").value=c.type;$("mlti").value=c.title;$("mlto").value=c.to||"";$("mlsu").value=c.subject;$("mlbo").value=c.body}
- $("mled").style.opacity=c?1:.4;preview()}
+ $("mled").style.opacity=c?1:.4;
+ ["mlti","mlto","mlsu","mlbo"].forEach(function(i){$(i).readOnly=!OWN});$("mlty").disabled=!OWN;$("mlnew").style.display=$("mldl").style.display=OWN?"":"none";preview()}
 window.renderMail=render;
 $("mlseg").addEventListener("click",function(e){var b=e.target.closest("[data-f]");if(b){flt=b.dataset.f;render()}});
 $("mllist").addEventListener("click",function(e){var b=e.target.closest("[data-id]");if(b){sel=b.dataset.id;render()}});
 [["mlty","type"],["mlti","title"],["mlto","to"],["mlsu","subject"],["mlbo","body"]].forEach(function(p){$(p[0]).addEventListener("input",function(){var c=cur();if(!c)return;c[p[1]]=this.value;save();if(p[1]==="title"||p[1]==="type")render();else preview()})});
-["mlaw","mlri","mlre"].forEach(function(i){$(i).addEventListener("input",preview)});
+["mlaw","mlri","mlre","mlam"].forEach(function(i){$(i).addEventListener("input",preview)});
 $("mlnew").onclick=function(){var id="x"+Date.now().toString(36);S.list.push({id:id,type:flt==="ticket"?"ticket":"mail",title:"New template",to:"",subject:"Subject – AWB {awb}",body:"Hello,\n\n{remarks}\n\nRegards,\n{center}"});sel=id;save();render();$("mlti").focus();$("mlti").select()};
 $("mldl").onclick=function(){var c=cur();if(!c)return;ask('Delete template "'+c.title+'"?',"Delete",function(){S.list=S.list.filter(function(x){return x.id!==c.id});sel=S.list.length?S.list[0].id:null;save();render()})};
 function copy(t,m){var ok=false;try{navigator.clipboard.writeText(t).then(function(){toast(m)},function(){toast("Press Ctrl+C to copy")});ok=true}catch(e){}if(!ok)toast("Press Ctrl+C to copy")}
-$("mlcp").onclick=function(){var c=cur();if(c)copy("Subject: "+fill(c.subject)+"\n\n"+fill(c.body),"📋 Mail copied")};
+async function copyMail(c,m){var su="Subject: "+fill(c.subject),txt=su+"\n\n"+bodyText(c),
+ html='<div style="font-family:Arial,sans-serif;font-size:14px;color:#000">'+E(su)+"<br><br>"+bodyHtml(c).replace(/\n/g,"<br>")+"</div>";
+ try{await navigator.clipboard.write([new ClipboardItem({"text/html":new Blob([html],{type:"text/html"}),"text/plain":new Blob([txt],{type:"text/plain"})})]);toast(m)}catch(e){copy(txt,m)}}
+$("mlcp").onclick=function(){var c=cur();if(c)copyMail(c,"📋 Mail copied")};
 $("mlcs").onclick=function(){var c=cur();if(c)copy(fill(c.subject),"Subject copied")};
-$("mlop").onclick=function(){var c=cur();if(!c)return;var u="mailto:"+encodeURIComponent(c.to||"")+"?subject="+encodeURIComponent(fill(c.subject))+"&body="+encodeURIComponent(fill(c.body));
- copy("Subject: "+fill(c.subject)+"\n\n"+fill(c.body),"Mail copied. Opening your mail app…");var a=document.createElement("a");a.href=u;a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove()};
+$("mlop").onclick=function(){var c=cur();if(!c)return;var u="mailto:"+encodeURIComponent(c.to||"")+"?subject="+encodeURIComponent(fill(c.subject))+"&body="+encodeURIComponent(bodyText(c));
+ copyMail(c,"Mail copied. Table ke liye mail body me paste karo");var a=document.createElement("a");a.href=u;a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove()};
 function attach(d){d.doc(PATH).onSnapshot(function(s){if(s&&s.metadata&&s.metadata.hasPendingWrites)return;var v=s&&s.data&&s.data();ready=true;
- if(v&&Array.isArray(v.list)&&v.list.length&&(v.upd||0)>(S.upd||0)){S.list=v.list;S.upd=v.upd;try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}if(!cur())sel=S.list[0].id;render();st("☁ Synced ✓")}
- else{st("☁ Synced ✓");if(!v&&S.upd)save()}},function(){st("⚠ Sync issue")})}
+ if(v&&Array.isArray(v.list)&&v.list.length&&(!OWN||(v.upd||0)>(S.upd||0))){S.list=v.list;S.upd=v.upd;S.v2=v.v2;mig();try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}if(!cur())sel=S.list[0].id;render();st("☁ Synced ✓")}
+ else{st("☁ Synced ✓");if(S.upd&&(!v||S.upd>(v.upd||0)))save()}},function(e){st("⚠ Read error: "+((e&&e.code)||"unknown"))})}
 if(typeof CENTER!=="undefined"&&CENTER){st("☁ Connecting…");var tr=0,iv=setInterval(function(){var d=DBX();if(d){clearInterval(iv);attach(d)}else if(++tr>40){clearInterval(iv);st("💾 Local only")}},500)}else st("💾 Local only");
 if(!cur())sel=S.list[0]?S.list[0].id:null;render();
 })();
